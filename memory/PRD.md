@@ -49,10 +49,28 @@
 
 ## Seeded Data
 - 20 real African grocery products (Wakanda Garri, Kola Nuts, Palm Oil, Kenkey, Ogbono, etc.) with real images from the Teedeux catalog.
+- 3 default promo codes: `WELCOME10` ($10 off fixed), `FREESHIP` (free delivery), `SAVE15` (15% off, capped at 500 uses).
+
+## Referral & Store Credits
+- Every user receives a unique `referral_code` on registration (format `NAME-XXXX`).
+- Passing a valid `referral_code` on `/auth/register` links `referred_by`.
+- On the **first paid order** of the referred user, both referrer + referee are credited **$10 store credit** — applied automatically via `mark_paid` and via the Stripe webhook (`checkout.session.completed` / `payment_intent.succeeded`). Idempotent — no double-award.
+- Credits redeemable at checkout via a toggle (`use_credits`).
+
+## Promo Codes (admin CRUD)
+- Fields: `code`, `kind` (`fixed` | `percent` | `free_delivery`), `value`, `usage_limit`, `expires_at`, `active`, `times_used`.
+- Customer: `GET /api/promos/validate?code=` + apply during `POST /api/orders`.
+- Admin: full CRUD at `/api/promos`.
+
+## Proof-of-Delivery
+- Driver's "Mark delivered" now opens a full-screen camera modal (`expo-camera`) that captures the porch photo, submits base64 to `POST /api/orders/{id}/deliver`, and stores it on the order. Web preview shows a stub with a skip option; iOS/Android take real photos.
+
+## Address Autocomplete
+- `GET /api/addresses/autocomplete?q=` returns a curated NYC stub list. Frontend shows live suggestions as the user types in checkout.
+- Ready to swap for **Google Places API** once a key is supplied.
 
 ## Next Action Items
-- Real Stripe webhook for `payment_intent.succeeded` (currently fallback marks paid on redirect).
-- Google Places API for address autocomplete in checkout.
-- Camera capture for delivery-proof photo (currently sends empty photo).
-- Push notifications for order status (upon user request).
-- Business enhancement: **Referral / promo codes** that unlock free delivery — high-conversion driver for grocery marketplaces.
+- Lock Stripe webhook signature verification before prod (currently accepts unsigned events in dev when `STRIPE_WEBHOOK_SECRET` is empty).
+- Refund store credits on order cancellation (currently only debited).
+- Swap the NYC-address stub for real **Google Places Autocomplete** once a Places API key is provided.
+- Consider incrementing promo `times_used` on payment success instead of order creation.
