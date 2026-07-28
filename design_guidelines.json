@@ -1,0 +1,231 @@
+{
+  "app_name": "Teedeux Mart",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A highly usable, premium Instacart-style marketplace letting vibrant authentic African groceries be the hero over warm, earthy, and clean UI.",
+  "color": {
+    "surface": "#FAFAF8",
+    "onSurface": "#1A1A18",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#1A1A18",
+    "surfaceTertiary": "#F2EFE9",
+    "onSurfaceTertiary": "#4A4742",
+    "surfaceInverse": "#282522",
+    "onSurfaceInverse": "#FFFFFF",
+    "brand": "#C05C33",
+    "brandPrimary": "#C05C33",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#3F5C45",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#EEDDCC",
+    "onBrandTertiary": "#C05C33",
+    "success": "#3F5C45",
+    "onSuccess": "#FFFFFF",
+    "warning": "#E89B2B",
+    "onWarning": "#FFFFFF",
+    "error": "#B93A32",
+    "onError": "#FFFFFF",
+    "info": "#4A6E82",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E2DB",
+    "borderStrong": "#CFCAC2",
+    "divider": "#E5E2DB",
+    "dark": {
+      "surface": "#1C1A18",
+      "onSurface": "#F2EFE9",
+      "surfaceSecondary": "#262320",
+      "onSurfaceSecondary": "#F2EFE9",
+      "surfaceTertiary": "#332F2C",
+      "onSurfaceTertiary": "#D1CDC7",
+      "surfaceInverse": "#F2EFE9",
+      "onSurfaceInverse": "#1A1A18",
+      "brand": "#D66B42",
+      "brandPrimary": "#D66B42",
+      "onBrandPrimary": "#1A1A18",
+      "brandSecondary": "#4D7054",
+      "onBrandSecondary": "#FFFFFF",
+      "brandTertiary": "#4A3225",
+      "onBrandTertiary": "#EEDDCC",
+      "success": "#4D7054",
+      "onSuccess": "#FFFFFF",
+      "warning": "#E89B2B",
+      "onWarning": "#1A1A18",
+      "error": "#CF4A40",
+      "onError": "#FFFFFF",
+      "info": "#5B859C",
+      "onInfo": "#FFFFFF",
+      "border": "#332F2C",
+      "borderStrong": "#4A4742",
+      "divider": "#332F2C"
+    }
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Plus Jakarta Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous iOS-native margins (minimum 16pt outer) with tight groupings (8-12pt) for related metadata. Touch targets must be 44x44pt.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 1,
+  "navigation": "bottom_tabs",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use blur on bottom tabs, sticky top headers, and FABs.",
+      "Use heavy tint (>70%) under blur for text legibility over imagery."
+    ],
+    "dont's": [
+      "Do not blur cards in lists or form inputs."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "haptics": {
+    "events": {
+      "add_to_cart": "selection",
+      "checkout_swipe": "success",
+      "driver_accept_order": "success",
+      "role_switch": "light"
+    }
+  },
+  "screens": [
+    {
+      "name": "Auth",
+      "purpose": "Login/Register with explicit Role Selection (Customer, Driver, Admin).",
+      "states": {
+        "loading": "Spinner over disabled CTA.",
+        "empty": "N/A",
+        "error": "Inline text below form fields."
+      },
+      "layout": "Large brand hero logo. Segmented pill or chip grid to select role before form. Standard input stack. Primary CTA at the bottom."
+    },
+    {
+      "name": "Customer Home",
+      "purpose": "Browse African groceries, discover deals, search products.",
+      "states": {
+        "loading": "Skeleton grid.",
+        "empty": "Illustration of empty basket + 'No products available'.",
+        "error": "Error toast + Retry button."
+      },
+      "layout": "Glass sticky header (Location + Search). Horizontal promo banner (brandTertiary tint). Horizontal categories scroll. 2-column masonry or grid for products with quick 'Add' button."
+    },
+    {
+      "name": "Product Detail",
+      "purpose": "View item details and add to cart.",
+      "states": {
+        "loading": "Skeleton UI.",
+        "empty": "N/A",
+        "error": "Error state with back button."
+      },
+      "layout": "Large edge-to-edge product photo with top-down gradient scrim for back arrow. Details below in a surface wrapper. Sticky bottom glass container for 'Add to Cart' and quantity stepper."
+    },
+    {
+      "name": "Cart & Checkout",
+      "purpose": "Review selected groceries and process Stripe payment.",
+      "states": {
+        "loading": "Processing overlay.",
+        "empty": "Empty cart illustration + 'Start Shopping' CTA.",
+        "error": "Payment failed dialog."
+      },
+      "layout": "List of cart items. Price breakdown card at bottom. Sticky 'Checkout' button pinned above safe area."
+    },
+    {
+      "name": "Customer Order Tracking",
+      "purpose": "Live God's view mini of driver delivering to customer.",
+      "states": {
+        "loading": "Map loading.",
+        "empty": "N/A",
+        "error": "Unable to fetch driver location."
+      },
+      "layout": "Full screen map. Bottom sheet showing order status timeline, driver name/photo, ETA, and 'Contact' action."
+    },
+    {
+      "name": "Driver Dashboard",
+      "purpose": "Show available orders and active trip.",
+      "states": {
+        "loading": "Spinner.",
+        "empty": "Illustration of driver resting + 'No orders right now'.",
+        "error": "Connectivity error banner."
+      },
+      "layout": "Glanceable UI. Top half: Map preview. Bottom half: 'Next Order' card with high contrast text, earnings, ETA, and large swipe-to-accept button."
+    },
+    {
+      "name": "Driver Shopping Checklist",
+      "purpose": "List of items for the driver to pick up at the store/warehouse.",
+      "states": {
+        "loading": "Skeleton rows.",
+        "empty": "All items found.",
+        "error": "Sync error toast."
+      },
+      "layout": "Simple list view with large hit targets (checkboxes). 'Mark Found' or 'Substitute' actions. Sticky bottom button 'Proceed to Delivery'."
+    },
+    {
+      "name": "Admin God's View",
+      "purpose": "Global tracking of all drivers and orders.",
+      "states": {
+        "loading": "Map loading overlay.",
+        "empty": "Map with no active drivers.",
+        "error": "Connection error."
+      },
+      "layout": "Full-bleed map showing driver pins. Top glass bar with total active orders metric. Bottom sheet with order management list, enabling tap-to-reassign."
+    }
+  ],
+  "images": {
+    "auth_hero": {
+      "url": "https://images.unsplash.com/photo-1758745464235-ccb8c1253074?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwc3BpY2VzfGVufDB8fHx8MTc4NTIxMjQ4M3ww&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1758745464235-ccb8c1253074?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwxfHxhZnJpY2FuJTIwc3BpY2VzfGVufDB8fHx8MTc4NTIxMjQ4M3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Colorful spices and dried goods"
+    },
+    "category_cassava": {
+      "url": "https://images.unsplash.com/photo-1627485937980-221c88ac04f9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwxfHxjYXNzYXZhJTIwZmxvdXJ8ZW58MHx8fHwxNzg1MjEyNDg0fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Cassava flour"
+    },
+    "driver_empty_state": {
+      "url": "https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxkZWxpdmVyeSUyMGRyaXZlciUyMGJhZ3xlbnwwfHx8fDE3ODUyMTI0ODR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Delivery driver on road"
+    },
+    "map_tracking_hero": {
+      "url": "https://images.unsplash.com/photo-1604357209793-fca5dca89f97?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxtYXAlMjB0cmFja2luZ3xlbnwwfHx8fDE3ODUyMTI0ODR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Hand holding smartphone with map navigation"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Follow the iOS-Native Clean personality. Keep UI chrome light, letting the vibrant product images be the hero.",
+    "Implement a unified App stack with three distinct bottom-tab navigators (Customer, Driver, Admin) rendered conditionally based on the JWT token/Role.",
+    "For the Map UI on Driver and Admin apps, use react-native-maps. Ensure Admin map fits edge-to-edge with a bottom sheet for order list.",
+    "Customer Home should feature sticky top glass search and horizontal categories followed by a 2-column grid.",
+    "Driver dashboard needs to be highly glanceable: large text, primary swipe-to-accept actions, and no dense menus.",
+    "Make sure all images acting as covers/hero images implement a vertical gradient scrim (transparent to surfaceInverse) to guarantee text legibility.",
+    "Use earthy African-inspired brand colors (Ochre and Baobab Green) exclusively. NO blue or purple."
+  ]
+}
