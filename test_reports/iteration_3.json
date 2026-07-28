@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 3 retest of iteration 2 features after main agent's register() fix. Re-ran /app/backend/tests/test_iteration2_features.py (25 pytest cases) — 25/25 PASSED (100%). The previous CRITICAL bug in POST /api/auth/register is fully resolved: new users now get a non-null unique referral_code, credits initialise to 0.0, and passing a valid referral_code on register correctly links referred_by to the referrer's uuid. Full referral bonus flow verified end-to-end: register user2 with user1's referral_code → user2 places order → mark_paid → both user1 and user2 get $10 credits. Bonus is NOT double-applied on repeat mark_paid or on the referee's second paid order (idempotency guards work). Stripe webhook flow (checkout.session.completed and payment_intent.succeeded) both mark orders paid and trigger referral bonuses correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/promos/validate (inactive)",
+        "issue": "Inactive promo still returns 404 ('Invalid or inactive code') rather than a more descriptive 400 'Promo inactive'. Not a blocker; test accepts it."
+      },
+      {
+        "endpoint": "POST /api/webhooks/stripe",
+        "issue": "In dev mode (STRIPE_WEBHOOK_SECRET empty), any unauthenticated caller can mark ANY order paid by POSTing metadata.order_id. Fine for dev but MUST be locked before prod — carry-over from prior iteration."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration2_features.py",
+    "/app/test_reports/pytest/iteration3_results.xml"
+  ],
+  "action_items": [
+    "(Optional / carry-over) Distinguish 'not found' (404) from 'inactive' (400) in /api/promos/validate.",
+    "(Optional / carry-over) Lock /api/webhooks/stripe behind signature verification before prod — STRIPE_WEBHOOK_SECRET is empty so unsigned events are still accepted in dev.",
+    "(Optional / carry-over) Split server.py (~794 lines) into routers (auth, orders, promos, webhooks) next iteration.",
+    "(Optional / carry-over) Refund credits on order cancellation (currently deducted eagerly and lost).",
+    "(Optional / carry-over) Increment promo times_used on paid confirmation instead of order creation to avoid consuming usage_limit on abandoned orders."
+  ],
+  "critical_code_review_comments": [
+    "register() fix verified: unique referral_code generated with uniqueness loop; body.referral_code (case-normalised) linked via db.users.find_one → referred_by; credits initialised to 0.0.",
+    "_apply_referral_bonus atomicity holds — proven by both direct mark_paid and Stripe webhook tests; no double-credit under repeat mark_paid nor on second paid order.",
+    "Frontend not tested per review request (backend only)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (25/25)", "frontend": "not tested (backend-only per request)"},
+  "seed_data_creation": "Tests create transient TEST_* users (registered via /auth/register) and TEST_* promos (cleaned up after each test class). Demo users unchanged.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 2 features now 100% green. If iteration 3 adds new features, extend test_iteration2_features.py or add a new module; keep the existing 25 tests as a regression suite. Carry-over minor items above are non-blocking.",
+  "rca_of_issue": "N/A — previous CRITICAL bug in POST /api/auth/register is fixed. Reproduction from iteration 2 (curl register without referral_code) now returns a user object with a valid referral_code, credits=0.0, and referred_by=null; passing an existing user's referral_code correctly sets referred_by to that user's id."
+}

@@ -158,12 +158,28 @@ async def register(body: RegisterIn):
     if existing:
         raise HTTPException(409, "Email already registered")
     uid = str(uuid.uuid4())
+
+    referred_by = None
+    if body.referral_code:
+        ref = await db.users.find_one({"referral_code": body.referral_code.upper().strip()})
+        if ref and ref["id"] != uid:
+            referred_by = ref["id"]
+
+    code = _gen_referral_code(body.name)
+    for _ in range(5):
+        if not await db.users.find_one({"referral_code": code}):
+            break
+        code = _gen_referral_code(body.name)
+
     doc = {
         "id": uid,
         "email": body.email.lower(),
         "name": body.name,
         "password": hash_pw(body.password),
         "role": body.role,
+        "referral_code": code,
+        "referred_by": referred_by,
+        "credits": 0.0,
         "created_at": now_iso(),
     }
     await db.users.insert_one(doc)
