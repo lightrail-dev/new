@@ -10,7 +10,11 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.instacartclone.e8i1km"
+      "bundleIdentifier": "com.emergent.instacartclone.e8i1km",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Show your live location for delivery tracking.",
+        "NSCameraUsageDescription": "Take a photo of the delivered order at the door."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +22,8 @@
         "backgroundColor": "#000000"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.emergent.instacartclone.e8i1km"
+      "package": "com.emergent.instacartclone.e8i1km",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA"]
     },
     "web": {
       "bundler": "metro",
