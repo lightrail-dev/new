@@ -38,6 +38,7 @@ export const api = {
   register: (body: any) => apiFetch('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body: any) => apiFetch('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => apiFetch('/auth/me'),
+  createOrderBody: (b: any) => b,
 
   products: (params?: { category?: string; q?: string }) => {
     const qs = new URLSearchParams();
@@ -73,6 +74,14 @@ export const api = {
   updateDriverLocation: (latitude: number, longitude: number) =>
     apiFetch('/driver/location', { method: 'POST', body: JSON.stringify({ latitude, longitude }) }),
   driversLocations: () => apiFetch('/drivers/locations'),
+
+  validatePromo: (code: string) => apiFetch(`/promos/validate?code=${encodeURIComponent(code)}`),
+  listPromos: () => apiFetch('/promos'),
+  createPromo: (b: any) => apiFetch('/promos', { method: 'POST', body: JSON.stringify(b) }),
+  updatePromo: (code: string, b: any) => apiFetch(`/promos/${code}`, { method: 'PUT', body: JSON.stringify(b) }),
+  deletePromo: (code: string) => apiFetch(`/promos/${code}`, { method: 'DELETE' }),
+
+  addressAutocomplete: (q: string) => apiFetch(`/addresses/autocomplete?q=${encodeURIComponent(q)}`),
 
   analytics: () => apiFetch('/analytics/summary'),
 };

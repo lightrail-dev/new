@@ -1,0 +1,60 @@
+{
+  "summary": "Backend-only testing of iteration 2 features (referral system, address autocomplete, promo CRUD/validate/apply, Stripe webhook). Wrote 25 pytest cases in /app/backend/tests/test_iteration2_features.py — 20/25 PASSED (80%). All 5 failures trace to a single CRITICAL BUG: POST /api/auth/register does NOT generate referral_code for the new user and does NOT persist body.referral_code as referred_by. Seeded demo users are unaffected (seed & backfill loops set the fields separately). All other new features work correctly: WELCOME10 ($10 fixed), SAVE15 (15%), FREESHIP (delivery_fee=0) apply properly and times_used increments; promo CRUD is admin-only with 403 for customer, duplicate 409, expired/inactive rejected; /promos/validate is customer-only (403 for driver); /addresses/autocomplete returns 6 defaults when empty, filters by q; Stripe webhook accepts unsigned events in dev mode and marks orders paid for both checkout.session.completed and payment_intent.succeeded event types.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/auth/register",
+        "issue": "Register endpoint ignores the new referral system entirely. server.py:160-171 builds the user doc without generating a referral_code and without reading body.referral_code → referred_by. Result: (a) newly registered users have no referral_code so they cannot invite anyone, (b) users registering WITH a referrer's code are not linked, so the referral bonus never fires for anyone who signs up through the API (only pre-seeded demo users work). Fix: in register() after creating uid, look up the incoming referral_code (if any) via db.users.find_one({'referral_code': body.referral_code.strip().upper()}) → set referred_by to that user's id; always generate doc['referral_code'] = _gen_referral_code(body.name) with uniqueness check; set doc['referred_by'] and doc['credits']=0.0.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/promos/validate (inactive)",
+        "issue": "Inactive promo returns 404 ('Invalid or inactive code') rather than a more descriptive 400 'Promo inactive'. Tests treat 404 as acceptable since the validator filters {active: True} in the query. Consider splitting for clearer UX."
+      },
+      {
+        "endpoint": "POST /api/orders (promo expiry parse)",
+        "issue": "server.py:314 catches ValueError but if expires_at is a string that datetime.fromisoformat cannot parse, order silently ignores expiry. Consider logging + defaulting to reject. Same in validate_promo."
+      },
+      {
+        "endpoint": "POST /api/webhooks/stripe",
+        "issue": "In dev mode (STRIPE_WEBHOOK_SECRET empty), ANY unauthenticated caller can mark ANY order paid by POSTing metadata.order_id. Fine for dev but must be locked before prod (already noted in prior iteration action items)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration2_features.py",
+    "/app/test_reports/pytest/iteration2_results.xml"
+  ],
+  "action_items": [
+    "HIGH PRIORITY: Patch POST /api/auth/register to (1) always generate a unique referral_code for the new user (loop _gen_referral_code until db.users.find_one({'referral_code': code}) is None); (2) if body.referral_code is present, look up the referrer via db.users.find_one({'referral_code': body.referral_code.strip().upper()}) and set doc['referred_by']=referrer['id'] (silently ignore if invalid or self-referral); (3) initialise doc['credits']=0.0. Without this fix the entire referral bonus feature is dead for anyone who signs up through the API — only the 3 seeded demo accounts work.",
+    "Re-run /app/backend/tests/test_iteration2_features.py after the register fix — expected 25/25 pass.",
+    "(Optional) In validate_promo, distinguish 'not found' (404) from 'inactive' (400) for better UX.",
+    "(Optional) Lock /api/webhooks/stripe behind signature verification before prod; STRIPE_WEBHOOK_SECRET is currently empty so unsigned events are accepted."
+  ],
+  "critical_code_review_comments": [
+    "server.py grew to 794 lines — cross-cutting features (promos, webhook, autocomplete) added in-line. Consider splitting into routers/ next iteration (auth.py, orders.py, promos.py, webhooks.py).",
+    "Referral code generator _gen_referral_code (server.py:129) uses random 4-char suffix — small collision probability. Should be wrapped in a uniqueness-checked loop when used at scale (register endpoint).",
+    "Order creation deducts credits eagerly (server.py:377) but there is no refund path if the order is cancelled — credits are lost. Add credit-refund on cancellation.",
+    "Promo times_used is incremented on order creation (server.py:381), not on payment success. If order is created but never paid, promo usage_limit still consumed. Consider incrementing only on mark_paid/webhook.",
+    "_apply_referral_bonus (server.py:416) increments credits atomically ($inc) and guards against double-award via prior_paid count — logic is correct. Tests confirm no double credit on repeated mark_paid or on second order.",
+    "Webhook dev mode (server.py:662-668) parses raw JSON without signature — acceptable for dev but must be conditional on env, which it already is."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration2_features.py (created)",
+    "/app/test_reports/pytest/iteration2_results.xml (generated)"
+  ],
+  "success_rate": {"backend": "80% (20/25)", "frontend": "not tested (backend-only per request)"},
+  "seed_data_creation": "No new seed data. Tests register transient TEST_* users and TEST_* promos and clean up promos after use (users remain but are prefixed for identification).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "5 failing tests all stem from ONE bug in POST /api/auth/register (missing referral_code generation & referred_by linkage). After main agent patches register(), simply re-run: `pytest /app/backend/tests/test_iteration2_features.py -v -o addopts=` — all 25 should pass. Promo CRUD/validate/apply, address autocomplete, and Stripe webhook (both event types) are fully verified working. Referral bonus logic in _apply_referral_bonus itself is correct (idempotent, first-order-only guarded) and is proven by the seeded-users pathway inside the webhook test.",
+  "rca_of_issue": "Root cause: /app/backend/server.py lines 160-171 (register handler) constructs the new user doc with only id/email/name/password/role/created_at — omitting referral_code, referred_by, and credits. The RegisterIn schema (server.py:44) accepts optional referral_code but the handler never reads body.referral_code. Meanwhile the seed loop (server.py:748-759) and backfill (line 762-763) DO generate referral_code for demo accounts, which is why /auth/me shows the field for customer/driver/admin but every fresh registrant returns referral_code=None. Reproduction: `curl -X POST $BASE/api/auth/register -H 'Content-Type: application/json' -d '{\"email\":\"x@x.com\",\"password\":\"abc1234\",\"name\":\"X\"}'` → response user has referral_code=null. Mitigation: patch register() as described in action_items."
+}

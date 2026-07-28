@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, COLORS } from '@/src/api';
+import DeliveryCameraModal from '@/src/components/DeliveryCameraModal';
 
 const ITEM_STATUS: Record<string, { label: string; color: string; bg: string }> = {
   pending: { label: 'Pending', color: COLORS.muted, bg: COLORS.surfaceTertiary },
@@ -18,6 +19,7 @@ export default function DriverActive() {
   const router = useRouter();
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -42,8 +44,8 @@ export default function DriverActive() {
     const o = await api.outForDelivery(order.id);
     setOrder(o);
   }
-  async function deliver() {
-    const o = await api.deliver(order.id, '');
+  async function deliver(photoBase64: string) {
+    const o = await api.deliver(order.id, photoBase64);
     setOrder(o);
     router.push('/(driver)' as any);
   }
@@ -107,9 +109,15 @@ export default function DriverActive() {
           <Pressable testID="out-for-delivery" disabled={!allDone} onPress={outForDelivery} style={[styles.primary, !allDone && { opacity: 0.5 }]}><Text style={styles.primaryText}>Head out for delivery</Text></Pressable>
         )}
         {order.status === 'out_for_delivery' && (
-          <Pressable testID="mark-delivered" onPress={deliver} style={styles.primary}><Text style={styles.primaryText}>Mark delivered</Text></Pressable>
+          <Pressable testID="mark-delivered" onPress={() => setCameraOpen(true)} style={styles.primary}><Text style={styles.primaryText}>Take proof photo & deliver</Text></Pressable>
         )}
       </View>
+
+      <DeliveryCameraModal
+        visible={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={async (b64) => { await deliver(b64); }}
+      />
     </View>
   );
 }

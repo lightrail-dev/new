@@ -21,6 +21,7 @@ export default function AuthScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [refCode, setRefCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -42,7 +43,7 @@ export default function AuthScreen() {
         redirectFor(u!.role);
       } else {
         if (!name.trim()) throw new Error('Please enter your name');
-        const u = await register(email.trim(), password, name.trim(), role);
+        const u = await register(email.trim(), password, name.trim(), role, refCode.trim() || undefined);
         redirectFor(u!.role);
       }
     } catch (e: any) {
@@ -108,6 +109,9 @@ export default function AuthScreen() {
 
               <Text style={styles.label}>Full name</Text>
               <TextInput testID="name-input" style={styles.input} value={name} onChangeText={setName} placeholder="Ada Okonkwo" placeholderTextColor="#9a968f" />
+
+              <Text style={styles.label}>Referral code (optional)</Text>
+              <TextInput testID="referral-input" style={styles.input} value={refCode} onChangeText={setRefCode} placeholder="MARCUS-A9F2" placeholderTextColor="#9a968f" autoCapitalize="characters" />
             </>
           )}
 

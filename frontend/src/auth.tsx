@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { api, getToken, setToken } from './api';
 
-type User = { id: string; email: string; name: string; role: 'customer' | 'driver' | 'admin' } | null;
+type User = { id: string; email: string; name: string; role: 'customer' | 'driver' | 'admin'; referral_code?: string; referred_by?: string | null; credits?: number } | null;
 
 type Ctx = {
   user: User;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (email: string, password: string, name: string, role: string) => Promise<User>;
+  register: (email: string, password: string, name: string, role: string, referralCode?: string) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -43,8 +43,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(r.user);
     return r.user;
   };
-  const register = async (email: string, password: string, name: string, role: string) => {
-    const r: any = await api.register({ email, password, name, role });
+  const register = async (email: string, password: string, name: string, role: string, referralCode?: string) => {
+    const r: any = await api.register({ email, password, name, role, referral_code: referralCode || undefined });
     await setToken(r.access_token);
     setUser(r.user);
     return r.user;
